@@ -1,13 +1,11 @@
-
-using Imaginator.Helpers;
+using Imaginator.Graphics;
 using Imaginator.Interfaces;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace Imaginator.Renderers;
 
 public class PlainAsciiRenderer : IAsciiRenderer
 {
-    public int WriteColor(Rgba32 pixel, AsciiData data, char[] target, int position) => 0;
+    public int WriteColor(ref readonly AsciiPixel pixel, Span<byte> destination) => 0;
 
-    public char GetSymbol(AsciiData data) => data.Symbol;
+    public char GetSymbol(ref readonly AsciiPixel pixel) => pixel.Symbol;
 }

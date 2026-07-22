@@ -1,31 +1,32 @@
 using Imaginator.ColorPresets;
+using Imaginator.Graphics;
 using Imaginator.Helpers;
 using Imaginator.Interfaces;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace Imaginator.Renderers;
 
 public class MonochromeAsciiRenderer : IAsciiRenderer
 {
-    private readonly string[] _shadeCache;
+    private readonly (byte R, byte G, byte B)[] _tintCache = new (byte, byte, byte)[256];
 
     public MonochromeAsciiRenderer(ColorPreset preset)
     {
-        _shadeCache = new string[256];
-        
         for (int i = 0; i < 256; i++)
         {
-            _shadeCache[i] = AnsiColor.MakeMonochrome(preset, (byte)i);
+            double factor = i / 255.0;
+            _tintCache[i] = (
+                (byte)(preset.R * factor),
+                (byte)(preset.G * factor),
+                (byte)(preset.B * factor)
+            );
         }
     }
 
-    public int WriteColor(Rgba32 pixel, AsciiData data, char[] target, int pos)
+    public int WriteColor(ref readonly AsciiPixel pixel, Span<byte> destination)
     {
-        var ansiCode = _shadeCache[data.Brightness];
-        ansiCode.AsSpan().CopyTo(target.AsSpan(pos));
-        
-        return ansiCode.Length;
+        var (r, g, b) = _tintCache[pixel.Brightness];
+        return AnsiColor.WriteRgb(destination, r, g, b);
     }
 
-    public char GetSymbol(AsciiData data) => data.Symbol;
+    public char GetSymbol(ref readonly AsciiPixel pixel) => pixel.Symbol;
 }
