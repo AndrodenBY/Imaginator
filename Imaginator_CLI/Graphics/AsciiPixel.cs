@@ -4,6 +4,6 @@ public readonly record struct AsciiPixel(byte Red, byte Green, byte Blue, byte B
 {
     public bool ColorsMatch(in AsciiPixel other)
     {
-        return Red == other.Red & Green == other.Green && Blue == other.Blue;
+        return Red == other.Red && Green == other.Green && Blue == other.Blue;
     }
 }

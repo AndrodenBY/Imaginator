@@ -27,6 +27,4 @@ public class MonochromeAsciiRenderer : IAsciiRenderer
         var (r, g, b) = _tintCache[pixel.Brightness];
         return AnsiColor.WriteRgb(destination, r, g, b);
     }
-
-    public char GetSymbol(ref readonly AsciiPixel pixel) => pixel.Symbol;
 }
