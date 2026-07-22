@@ -16,8 +16,8 @@ public static class TerminalCinema
         var frame = AsciiMator.PreComputeFrames(loadedImage, width, height)[0];
 
         Console.Write(AnsiConstants.PrepareCanvas);
-        FastTerminalWriter.ClearCache();
-        FastTerminalWriter.WriteDelta(frame, renderer);
+        using var terminalWriter = new FastTerminalWriter();
+        terminalWriter.WriteDelta(frame, renderer);
         Console.Write(AnsiConstants.ResetTerminal + "\n");
     }
 
@@ -29,7 +29,9 @@ public static class TerminalCinema
         var delays = loadedImage.Frames.Select(TimeHelper.GetDelay).ToList();
 
         Console.Write(AnsiConstants.PrepareCanvas);
-
+        
+        using var terminalWriter = new FastTerminalWriter();
+        
         int startWidth = Console.WindowWidth;
         int startHeight = Console.WindowHeight;
 
@@ -47,12 +49,13 @@ public static class TerminalCinema
                     startHeight = Console.WindowHeight;
                     (width, height) = RenderSizing.GetRenderSize(loadedImage.Width, loadedImage.Height);
                     frames = AsciiMator.PreComputeFrames(loadedImage, width, height);
-                    FastTerminalWriter.ClearCache();
+                    
+                    terminalWriter.ClearCache();
                     break;
                 }
 
                 var stopWatch = Stopwatch.StartNew();
-                FastTerminalWriter.WriteDelta(frames[iterator], renderer);
+                terminalWriter.WriteDelta(frames[iterator], renderer);
                 stopWatch.Stop();
 
                 int elapsedMilliseconds = (int)stopWatch.ElapsedMilliseconds;

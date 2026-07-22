@@ -4,13 +4,19 @@ using Imaginator.Interfaces;
 
 namespace Imaginator.Graphics;
 
-public static class FastTerminalWriter
+public class FastTerminalWriter : IDisposable
 {
-    private static readonly Stream Stdout = Console.OpenStandardOutput();
-    private static readonly BufferedStream FastStream = new(Stdout, 1024 * 64);
-    private static AsciiPixel[,]? _lastFrame;
+    private readonly Stream _stdout;
+    private readonly BufferedStream _fastStream;
+    private AsciiPixel[,]? _lastFrame;
+
+    public FastTerminalWriter()
+    {
+        _stdout = Console.OpenStandardOutput();
+        _fastStream = new BufferedStream(_stdout, 1024 * 64);
+    }
         
-    public static void WriteDelta(AsciiPixel[,] currentFrame, IAsciiRenderer renderer)
+    public void WriteDelta(AsciiPixel[,] currentFrame, IAsciiRenderer renderer)
     {
         ArgumentNullException.ThrowIfNull(currentFrame);
         ArgumentNullException.ThrowIfNull(renderer);
@@ -52,8 +58,8 @@ public static class FastTerminalWriter
             }
             if (bytesWritten > 0)
             {
-                FastStream.Write(rentBuffer, 0, bytesWritten);
-                FastStream.Flush();
+                _fastStream.Write(rentBuffer, 0, bytesWritten);
+                _fastStream.Flush();
             }
         }
         finally
@@ -64,5 +70,13 @@ public static class FastTerminalWriter
         _lastFrame = currentFrame;
     }
 
-    public static void ClearCache() => _lastFrame = null;
+    public void ClearCache() => _lastFrame = null;
+    
+    public void Dispose()
+    {
+        _fastStream.Dispose();
+        _stdout.Dispose();
+        
+        GC.SuppressFinalize(this);
+    }
 }
