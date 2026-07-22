@@ -1,5 +1,6 @@
 using System.Buffers;
 using Imaginator.Helpers;
+using Imaginator.Interfaces;
 
 namespace Imaginator.Graphics;
 
@@ -9,16 +10,16 @@ public static class FastTerminalWriter
     private static readonly BufferedStream FastStream = new(Stdout, 1024 * 64);
     private static AsciiPixel[,]? _lastFrame;
         
-    public static void WriteDelta(AsciiPixel[,] currentFrame)
+    public static void WriteDelta(AsciiPixel[,] currentFrame, IAsciiRenderer renderer)
     {
         ArgumentNullException.ThrowIfNull(currentFrame);
+        ArgumentNullException.ThrowIfNull(renderer);
         
         int width = currentFrame.GetLength(0);
         int height = currentFrame.GetLength(1);
         
         int maxEstimatedBytes = width * height * 45;
         byte[] rentBuffer = ArrayPool<byte>.Shared.Rent(maxEstimatedBytes);
-        
         int bytesWritten = 0;
         
         try
@@ -44,7 +45,7 @@ public static class FastTerminalWriter
                     }
                     
                     bytesWritten += AnsiColor.WriteCursorMove(rentBuffer, x, y);
-                    bytesWritten += AnsiColor.WriteRgb(rentBuffer.AsSpan(bytesWritten), currentPixel.Red, currentPixel.Green, currentPixel.Blue);
+                    bytesWritten += renderer.WriteColor(in currentPixel, rentBuffer.AsSpan(bytesWritten));
                         
                     rentBuffer[bytesWritten++] = (byte)currentPixel.Symbol;
                 }

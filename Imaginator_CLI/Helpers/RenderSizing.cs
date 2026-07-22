@@ -28,16 +28,4 @@ public static class RenderSizing
         
         return (Math.Max(1, renderWidth), Math.Max(1, renderHeight));
     }
-    
-    public static int GetBufferCapacity(int width, int height, RenderMode mode)
-    {
-        var pixelDensity = mode == RenderMode.Colored 
-            ? RenderSettings.ColorPixelStringLength 
-            : RenderSettings.PlainPixelStringLength;
-
-        var contentSize = width * height * pixelDensity;
-        var lineWrappingSize = height * AnsiConstants.FrameLineEnd.Length;
-        
-        return contentSize + lineWrappingSize + RenderSettings.BufferServicePadding;
-    }
 }
