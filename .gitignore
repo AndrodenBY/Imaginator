@@ -24,3 +24,7 @@ riderModule.iml
 Imaginator.sln.DotSettings.user
 .sonarqube
 
+
+
+#Ignore cursor AI rules
+.cursor/rules/codacy.mdc

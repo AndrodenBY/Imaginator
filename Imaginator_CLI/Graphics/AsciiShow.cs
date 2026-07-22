@@ -8,16 +8,14 @@ namespace Imaginator.Graphics;
 
 public static class AsciiShow
 {
-    private static readonly LoaderFactory Factory = new();
-    
-    public static async Task Imaginate(string source, RenderMode mode)
+    public static async Task Imaginate(string source, RenderMode mode, CancellationToken cancellationToken)
     {
         try
         {
-            var imageLoader = Factory.GetLoader(source);
+            var imageLoader = LoaderFactory.GetLoader(source);
             
-            await using var imageStream = await imageLoader.GetImageStream(source);
-            using var loadedImage = await Image.LoadAsync<Rgba32>(imageStream);
+            await using var imageStream = await imageLoader.GetImageStream(source, cancellationToken);
+            using var loadedImage = await Image.LoadAsync<Rgba32>(imageStream, cancellationToken);
 
             if (loadedImage.Frames.Count > 1)
             {

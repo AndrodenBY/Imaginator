@@ -5,8 +5,10 @@ namespace Imaginator.Loaders;
 
 public class LocalLoader: IImageLoader
 {
-    public Task<Stream> GetImageStream(string source)
+    public Task<Stream> GetImageStream(string source, CancellationToken cancellationToken)
     {
-        return Task.FromResult<Stream>(FileStreamHelper.OpenRead(source));
+        return !File.Exists(source)
+            ? throw new FileNotFoundException($"The file {source} was not found")
+            : Task.FromResult<Stream>(FileStreamHelper.OpenRead(source));
     }
 }

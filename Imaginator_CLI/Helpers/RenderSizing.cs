@@ -7,6 +7,11 @@ public static class RenderSizing
 {
     public static (int Width, int Height) GetRenderSize(int originalWidth, int originalHeight)
     {
+        if (originalWidth <= 0 || originalHeight <= 0)
+        {
+            return (1, 1);
+        }
+
         var windowWidth = Console.WindowWidth > 0 
             ? Console.WindowWidth - TerminalConstants.Padding 
             : TerminalConstants.DefaultWidth;

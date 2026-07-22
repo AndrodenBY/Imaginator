@@ -20,4 +20,7 @@ public static class AnsiColor
         
         return $"{AnsiConstants.ForegroundRgb}{red};{green};{blue}m";
     }
+    
+    public static string GetRgbEscape(byte r, byte g, byte b) 
+        => $"\x1b[38;2;{r};{g};{b}m";
 }

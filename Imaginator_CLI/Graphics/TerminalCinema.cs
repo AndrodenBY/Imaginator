@@ -5,6 +5,7 @@ using Imaginator.Factories;
 using Imaginator.Helpers;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
+using SixLabors.ImageSharp.Processing;
 
 namespace Imaginator.Graphics;
 
@@ -23,58 +24,98 @@ public static class TerminalCinema
     
     public static async Task ShowAnimatedImageInAscii(Image<Rgba32> loadedImage, RenderMode mode)
     {
-        var cachedFrames = GetPreRenderFrames(loadedImage, mode);
-        await AnimateInAscii(cachedFrames);
-    }
+        int lastWidth = Console.WindowWidth;
+        int lastHeight = Console.WindowHeight;
+
+        // 1. Initial Pre-compute
+        var frames = AsciiMator.PreComputeFrames(loadedImage, mode);
     
-    private static List<(string Content, int Delay)> GetPreRenderFrames(Image<Rgba32> loadedImage, RenderMode mode)
-    {
-        var renderer = RendererFactory.RenderAscii(mode);
-        var cache = new List<(string Content, int Delay)>(loadedImage.Frames.Count);
-
-        for (int i = 0; i < loadedImage.Frames.Count; i++)
+        while (!TimeHelper.IsExitRequested())
         {
-            using var frameImage = loadedImage.Frames.CloneFrame(i);
-            var content = AsciiMator.BuildFrame(frameImage, renderer);
-            var delay = TimeHelper.GetDelay(loadedImage.Frames[i]);
+            // 2. Play frames, but pass the current dimensions to watch for changes
+            bool resized = await PlayAnimationWithResizeDetection(frames, loadedImage, mode);
 
-            cache.Add((content, delay));
-        }
-
-        return cache;
-    }
-    
-    private static async Task AnimateInAscii(List<(string Content, int Delay)> frames)
-    {
-        Console.Clear();
-        Console.Write(AnsiConstants.HideCursor);
-
-        var stopwatch = new Stopwatch();
-        var isRunning = true;
-
-        while (isRunning)
-        {
-            foreach (var (content, delay) in frames)
+            // 3. If a resize was detected, re-compute based on NEW terminal size
+            if (resized)
             {
-                stopwatch.Restart();
-
-                Console.SetCursorPosition(0, 0);
-                Console.Write(content);
-
-                if (TimeHelper.IsExitRequested())
-                {
-                    isRunning = false;
-                    break;
-                }
-
-                var remaining = delay - (int)stopwatch.ElapsedMilliseconds;
-                if (remaining > 0)
-                {
-                    await Task.Delay(remaining);
-                }
+                Console.Clear();
+                frames = AsciiMator.PreComputeFrames(loadedImage, mode);
+                FastTerminalWriter.ClearCache();
             }
         }
+    }
 
-        Console.Write(AnsiConstants.ResetTerminal + AnsiConstants.ShowCursor);
+    // Ensure the parameters match: (List of grids, then the Image)
+    private static async Task<bool> PlayAnimationWithResizeDetection(
+        List<AsciiPixel[,]> frames, 
+        Image<Rgba32> originalImage, 
+        RenderMode mode)
+    {
+        var delays = originalImage.Frames.Select(f => TimeHelper.GetDelay(f)).ToList();
+        int startWidth = Console.WindowWidth;
+        int startHeight = Console.WindowHeight;
+
+        for (int i = 0; i < frames.Count; i++)
+        {
+            // DETECTION: If dimensions changed, exit loop to trigger re-compute
+            if (Console.WindowWidth != startWidth || Console.WindowHeight != startHeight)
+            {
+                return true; 
+            }
+
+            var sw = Stopwatch.StartNew();
+            FastTerminalWriter.WriteDelta(frames[i]);
+
+            int waitTime = delays[i] - (int)sw.ElapsedMilliseconds;
+            if (waitTime > 0) await Task.Delay(waitTime);
+        
+            if (TimeHelper.IsExitRequested()) break;
+        }
+        return false;
     }
 }
+
+
+// public static async Task ShowAnimatedImageInAscii(Image<Rgba32> loadedImage, RenderMode mode)
+// {
+//     var cachedFrames = new List<(string Content, int Delay)>();
+//     var renderer = RendererFactory.RenderAscii(mode);
+//
+//     // Move to (0,0) once at the start
+//     Console.Clear();
+//     Console.CursorVisible = false;
+//
+//     while (!TimeHelper.IsExitRequested())
+//     {
+//         for (int i = 0; i < loadedImage.Frames.Count; i++)
+//         {
+//             string content;
+//             int delay;
+//
+//             if (i < cachedFrames.Count)
+//             {
+//                 (content, delay) = cachedFrames[i];
+//             }
+//             else
+//             {
+//                 // First loop: Process and store
+//                 using var frame = loadedImage.Frames.CloneFrame(i);
+//                 content = AsciiMator.BuildFrame(frame, renderer);
+//                 delay = TimeHelper.GetDelay(loadedImage.Frames[i]);
+//                 cachedFrames.Add((content, delay));
+//             }
+//
+//             var sw = Stopwatch.StartNew();
+//         
+//             // Fast reset to top
+//             Console.SetCursorPosition(0, 0);
+//             Console.Write(content);
+//
+//             // High-precision wait
+//             int waitTime = delay - (int)sw.ElapsedMilliseconds;
+//             if (waitTime > 0) await Task.Delay(waitTime);
+//         
+//             if (TimeHelper.IsExitRequested()) return;
+//         }
+//     }
+// }
