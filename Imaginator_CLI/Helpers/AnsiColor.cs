@@ -19,9 +19,10 @@ public static class AnsiColor
     public static IAsciiRenderer GetRenderer(RenderMode mode) => mode switch
     {
         RenderMode.Colored => new ColoredAsciiRenderer(),
-        RenderMode.RedOnly => new MonochromeAsciiRenderer(MonochromePresets.RedOnly),
-        RenderMode.GreenOnly => new MonochromeAsciiRenderer(MonochromePresets.FalloutGreen),
-        RenderMode.BlueOnly => new MonochromeAsciiRenderer(MonochromePresets.BlueOnly),
+        RenderMode.RedOnly   => new MonochromeAsciiRenderer(255, 0, 0),
+        RenderMode.GreenOnly => new MonochromeAsciiRenderer(51, 255, 51),
+        RenderMode.BlueOnly  => new MonochromeAsciiRenderer(0, 0, 255),
+
         _ => new PlainAsciiRenderer()
     };
     

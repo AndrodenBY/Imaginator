@@ -9,15 +9,15 @@ public class MonochromeAsciiRenderer : IAsciiRenderer
 {
     private readonly (byte R, byte G, byte B)[] _tintCache = new (byte, byte, byte)[256];
 
-    public MonochromeAsciiRenderer(ColorPreset preset)
+    public MonochromeAsciiRenderer(byte presetR, byte presetG, byte presetB)
     {
         for (int i = 0; i < 256; i++)
         {
             double factor = i / 255.0;
             _tintCache[i] = (
-                (byte)(preset.R * factor),
-                (byte)(preset.G * factor),
-                (byte)(preset.B * factor)
+                (byte)(presetR * factor),
+                (byte)(presetG * factor),
+                (byte)(presetB * factor)
             );
         }
     }
