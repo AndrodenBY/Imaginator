@@ -1,4 +1,3 @@
-using Imaginator.ColorPresets;
 using Imaginator.Graphics;
 using Imaginator.Helpers;
 using Imaginator.Interfaces;

@@ -1,7 +1,4 @@
 using System.Buffers.Text;
-using System.Text;
-using Imaginator.ColorPresets;
-using Imaginator.Constants;
 using Imaginator.Enums;
 using Imaginator.Interfaces;
 using Imaginator.Renderers;
@@ -25,7 +22,6 @@ public static class AnsiColor
 
         _ => new PlainAsciiRenderer()
     };
-    
     
     public static int WriteBytes(Span<byte> destination, ReadOnlySpan<byte> source)
     {

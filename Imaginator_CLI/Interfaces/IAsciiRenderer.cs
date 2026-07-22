@@ -1,7 +1,4 @@
-using System.Text;
 using Imaginator.Graphics;
-using Imaginator.Helpers;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace Imaginator.Interfaces;
 
