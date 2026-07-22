@@ -1,5 +1,5 @@
 using System.Buffers;
-using System.Buffers.Text;
+using Imaginator.Helpers;
 
 namespace Imaginator.Graphics;
 
@@ -8,11 +8,6 @@ public static class FastTerminalWriter
     private static readonly Stream Stdout = Console.OpenStandardOutput();
     private static readonly BufferedStream FastStream = new(Stdout, 1024 * 64);
     private static AsciiPixel[,]? _lastFrame;
-    private static readonly byte[] AnsiPrefix = "\x1b["u8.ToArray();
-    private static readonly byte[] AnsiSemicolon = ";"u8.ToArray();
-    private static readonly byte[] AnsiCursorSuffix = "H"u8.ToArray();
-    private static readonly byte[] AnsiRgbPrefix = "\x1b[38;2;"u8.ToArray();
-    private static readonly byte[] AnsiRgbSuffix = "m"u8.ToArray();
         
     public static void WriteDelta(AsciiPixel[,] currentFrame)
     {
@@ -48,8 +43,8 @@ public static class FastTerminalWriter
                         }
                     }
                     
-                    bytesWritten += WriteCursorMove(rentBuffer, x, y);
-                    bytesWritten += WriteRgb(rentBuffer.AsSpan(bytesWritten), currentPixel.Red, currentPixel.Green, currentPixel.Blue);
+                    bytesWritten += AnsiColor.WriteCursorMove(rentBuffer, x, y);
+                    bytesWritten += AnsiColor.WriteRgb(rentBuffer.AsSpan(bytesWritten), currentPixel.Red, currentPixel.Green, currentPixel.Blue);
                         
                     rentBuffer[bytesWritten++] = (byte)currentPixel.Symbol;
                 }
@@ -69,45 +64,4 @@ public static class FastTerminalWriter
     }
 
     public static void ClearCache() => _lastFrame = null;
-
-    private static int WriteBytes(Span<byte> destination, ReadOnlySpan<byte> source)
-    {
-        source.CopyTo(destination);
-        return source.Length;
-    }
-
-    private static int WriteInt32Utf8(Span<byte> destination, int value)
-    {
-        return Utf8Formatter.TryFormat(value, destination, out int bytesWritten)
-            ? bytesWritten
-            : 0;
-    }
-
-    private static int WriteCursorMove(Span<byte> buffer, int x, int y)
-    {
-        var written = 0;
-        
-        written += WriteBytes(buffer[written..], AnsiPrefix);
-        written += WriteInt32Utf8(buffer[written..], y + 1);
-        written += WriteBytes(buffer[written..], AnsiSemicolon);
-        written += WriteInt32Utf8(buffer[written..], x + 1);
-        written += WriteBytes(buffer[written..], AnsiCursorSuffix);
-
-        return written;
-    }
-
-    private static int WriteRgb(Span<byte> buffer, byte r, byte g, byte b)
-    {
-        var written = 0;
-
-        written += WriteBytes(buffer[written..], AnsiRgbPrefix);
-        written += WriteInt32Utf8(buffer[written..], r);
-        written += WriteBytes(buffer[written..], AnsiSemicolon);
-        written += WriteInt32Utf8(buffer[written..], g);
-        written += WriteBytes(buffer[written..], AnsiSemicolon);
-        written += WriteInt32Utf8(buffer[written..], b);
-        written += WriteBytes(buffer[written..], AnsiRgbSuffix);
-
-        return written;
-    }
 }

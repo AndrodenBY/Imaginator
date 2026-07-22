@@ -16,7 +16,7 @@ while (true)
     
     if (string.IsNullOrWhiteSpace(path)) continue;
 
-    await AsciiShow.Imaginate(path, mode);
+    await AsciiShow.Imaginate(path, mode, default);
 }
 
 //TODO: add modes, Rainbow, Red only, Blue only, Green only(like in Fallout)

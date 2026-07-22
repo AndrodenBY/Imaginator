@@ -1,6 +1,6 @@
 namespace Imaginator.Graphics;
 
-public readonly record struct AsciiPixel(byte Red, byte Green, byte Blue, char Symbol)
+public readonly record struct AsciiPixel(byte Red, byte Green, byte Blue, byte Brightness, char Symbol)
 {
     public bool ColorsMatch(in AsciiPixel other)
     {
