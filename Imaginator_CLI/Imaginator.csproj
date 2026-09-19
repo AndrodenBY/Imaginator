@@ -6,6 +6,37 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+
+        <!-- By default the JIT compiles a method's first ~30 calls with a
+             quick, unoptimized tier and only recompiles it to the fast tier
+             afterwards. For a hot loop like the animation writer, that
+             re-tiering event lands mid-playback and shows up as the render
+             visibly speeding up partway through instead of holding the
+             gif's actual frame rate from frame 1. Disabling tiered
+             compilation makes every method JIT at full optimization on its
+             first call instead - slightly more upfront JIT cost (paid during
+             precompute/warm-up, before the user sees anything), no
+             re-tiering surprise once real playback starts. -->
+        <TieredCompilation>false</TieredCompilation>
+
+        <!-- Native AOT removes JIT compilation from the picture entirely -
+             the whole app is compiled to native code ahead of time, so there
+             is no runtime-compilation variance left at all (TieredCompilation
+             above still lets the JIT run, just always at the optimizing
+             tier). Strictly more consistent frame-to-frame timing than JIT
+             settings alone can offer. Publish with:
+               dotnet publish -r <rid> -c Release
+             (produces a native executable per platform/architecture; no more
+             "dotnet Imaginator.dll" - see bin/<rid>/publish). -->
+        <PublishAot>true</PublishAot>
+
+        <!-- Concurrent (background) GC is workstation GC's default already,
+             but made explicit here. Server GC trades a larger memory
+             footprint (one heap + larger segments per core) for fewer,
+             more parallelized collections - a low-risk lever to try if any
+             GC-pause-driven stutter shows up again. -->
+        <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+        <ServerGarbageCollection>true</ServerGarbageCollection>
     </PropertyGroup>
 
     <ItemGroup>

@@ -28,3 +28,8 @@ Imaginator.sln.DotSettings.user
 
 #Ignore cursor AI rules
 .cursor/rules/codacy.mdc
+
+# BenchmarkDotNet generated output
+BenchmarkDotNet.Artifacts/
+Benchmark/Results/
+Benchmark/Images/
